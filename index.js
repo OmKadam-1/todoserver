@@ -1,88 +1,96 @@
 import express from "express";
 import cors from "cors";
-const server=express();
-server.use(express.json());
-server.use(cors());
-const PORT=8030;
-const tASKS_ITEMS = ["homework","cricket","market"];
-server.get("/",(req,res)=>{
-    return res.json({
-        success:true,
-        message:"Welcome to Api",
-    });
-    });
-server.get("/health",(req,res)=>{
-    return res.json({
-        success:true,
-        message:"Server is healthy",
-    });
-});
-server.get("/todos",(req,res)=>{
-    return res.json({
-        success:true,
-        data:tASKS_ITEMS,
-        message: "Items fetched successfully",
-    })
-});
-server.post("/todos",(req,res)=>{
-const {todoitem}=req.body;
-if(!todoitem){
-    return res.json({
-success:false,
-message:"Items cannot be empty"
+const app = express();
 
+app.use(express.json());
+app.use(cors());
+
+const PORT = process.env.PORT || 8008;
+
+const TODO_ITEMS = ["Go for swimming", "Complete the assignment", "Read the book"];
+
+app.get("/", (req, res) => {
+    return res.json({
+        success: true,
+        message: "Welcome to the API",
     });
-}
-tASKS_ITEMS.push(todoitem);
-return res.json({
-    success:true,
-    data:todoitem,
-    message:"Items added successfully",
-});
 });
 
-server.delete("/todos",(req,res)=>{
-    const {todoitem}=req.body;
-    const index=tASKS_ITEMS.indexOf(todoitem);
-    if(index==-1){
+app.get("/health", (req, res) => {
+    return res.json({
+        success: true,
+        message: "Server is healthy",
+    });
+});
+
+app.get("/todos", (req, res) => {
+    return res.json({
+        success: true,
+        data: TODO_ITEMS,
+        message: "TODO items fetched successfully",
+    });
+});
+
+app.post("/todos", (req, res) => {
+    const { todoItem } = req.body;
+
+    if (!todoItem) {
         return res.json({
-            success:false,
-            message:"Items not found"
+            success: false,
+            message: "TODO item cannot be empty",
         });
     }
-    else{
-tASKS_ITEMS.splice(index,1);
-return res.json({
-    success:true,
-    data:todoitem,
-    message:"Items deleted successfully"
+    TODO_ITEMS.push(todoItem);
+
+    return res.json({
+        success: true,
+        data: todoItem,
+        message: "TODO item added successfully",
+    });
 });
+
+app.delete("/todos" , (req , res) => {
+    const {todoItem} = req.body;
+    const  itemIndex = TODO_ITEMS.indexOf(todoItem);
+
+    if(itemIndex == -1) {
+        return res.json({
+            success: false,
+            message:"todo item not found",
+        });
+    } else {
+        TODO_ITEMS.splice(itemIndex , 1);
+
+        return res.json({
+            success: true,
+            data: todoItem , 
+            message:"TODO item deleted successfully",
+        });
     }
-
-})
-
-
-server.put("/todos", (req, res) => {
-  const { oldtodoitem, newtodoitem } = req.body;
-
-  const index = tASKS_ITEMS.indexOf(oldtodoitem);
-
-  if (index === -1) {
-    return res.json({
-      success: false,
-      message: "Old item not found"
-    });
-  } else {
-    tASKS_ITEMS[index] = newtodoitem;
-    return res.json({
-      success: true,
-      data: newtodoitem,
-      message: "Item updated successfully"
-    });
-  }
 });
 
+app.put("/todos" , (req , res) => {
+    const {oldTodoItem , newTodoItem} = req.body;
 
-server.listen(PORT,()=>{
-    console.log(`Server is running on :${PORT}`);
-})
+    const itemIndex = TODO_ITEMS.indexOf(oldTodoItem);
+
+    if(itemIndex == -1) {
+        return res.json({
+            success: false ,
+            message: "oldTodoItem not found",
+        });
+    } else {
+        TODO_ITEMS[itemIndex] = newTodoItem;
+
+        return res.json({
+            success:true ,
+            data: newTodoItem ,
+            message: "Todo item added successfully",
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Server is running on port ${PORT}`);
+
+});
